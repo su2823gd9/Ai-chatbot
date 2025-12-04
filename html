@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Chatbot</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="theme-dark">
+
+  <!-- Intro Animation -->
+  <div class="intro">
+    <h1 class="intro-text" id="introText"></h1>
+    <h3 class="intro-subtext" id="introName">Made by Nishant Kumar</h3>
+  </div>
+
+  <div class="container hidden">
+    
+    <header>
+      <h2>AI Chatbot <span class="header-name">by Nishant prajapati</span></h2>
+
+      <!-- THEME SWITCHER -->
+      <select id="themeSelect">
+        <option value="theme-dark">Dark</option>
+        <option value="theme-light">Light</option>
+        <option value="theme-neon">Neon Blue</option>
+      </select>
+    </header>
+
+    <!-- Camera Preview -->
+    <div class="camera-section">
+      <video id="camera" autoplay></video>
+      <button id="startCamera">📷 Camera On</button>
+    </div>
+
+    <!-- Chat Window -->
+    <div class="chat-window" id="chatWindow">
+      <div class="message bot">Namaste! Main aapka AI Chatbot hoon 😊</div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-area">
+      <input type="text" id="userInput" placeholder="Type your message...">
+      <button id="micBtn">🎤</button>
+      <button id="sendBtn">➤</button>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      Created by Nishant Kumar
+    </footer>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Zip Banana — Simple Client-side ZIP Maker</title>
+  <!-- JSZip from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#06b6d4; --muted:#94a3b8; --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial;}
+    body{margin:0;background:linear-gradient(180deg,#071025 0%, #071727 100%);color:#e6eef6;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px;}
+    .app{width:980px;max-width:100%;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:12px;padding:22px;box-shadow:0 10px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+    header{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+    header h1{margin:0;font-size:20px;letter-spacing:0.2px}
+    header p{margin:0;color:var(--muted);font-size:13px}
+    .controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+    .input, .btn, .zip-name{background:var(--glass);border:1px solid rgba(255,255,255,0.04);padding:10px;border-radius:8px;color:inherit}
+    .zip-name{min-width:200px}
+    .btn{cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),#7dd3fc);color:#042027;border:none;padding:10px 14px;font-weight:600}
+    .drop{border:2px dashed rgba(255,255,255,0.04);padding:22px;border-radius:10px;text-align:center;color:var(--muted);margin-bottom:12px;transition:background .15s, border-color .15s}
+    .drop.dragover{background:rgba(6,182,212,0.06);border-color:rgba(6,182,212,0.35);color:#dff9fb}
+    .file-list{max-height:220px;overflow:auto;padding:8px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent)}
+    .file-row{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;margin-bottom:6px}
+    .file-row:last-child{margin-bottom:0}
+    .file-info{display:flex;gap:10px;align-items:center}
+    .fname{font-size:14px}
+    .fmeta{font-size:12px;color:var(--muted)}
+    .remove{background:transparent;border:1px solid rgba(255,255,255,0.03);padding:6px;border-radius:6px;cursor:pointer;color:var(--muted)}
+    .progress-wrap{margin-top:12px}
+    .progress{height:12px;background:rgba(255,255,255,0.03);border-radius:8px;overflow:hidden}
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent), #60a5fa);width:0%}
+    .status{margin-top:8px;font-size:13px;color:var(--muted)}
+    footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:var(--muted);font-size:13px}
+    .small{font-size:12px;color:var(--muted)}
+    .hint{color:var(--muted);font-size:13px}
+    .hidden{display:none}
+    @media (max-width:640px){ .controls{flex-direction:column;align-items:stretch} .zip-name{width:100%} }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Zip Banana">
+    <header>
+      <div>
+        <h1>ZIP Banana — files ko ZIP karo aur download karo</h1>
+        <p>Multiple files select karo ya drag-and-drop karo. Browser me compress hoke ZIP download ho jayega.</p>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input id="fileInput" class="input" type="file" multiple aria-label="Select files" />
+      <input id="zipName" class="zip-name input" type="text" value="archive.zip" aria-label="ZIP file name" />
+      <button id="createBtn" class="btn primary">Create ZIP</button>
+      <button id="clearBtn" class="btn">Clear</button>
+    </div>
+
+    <div id="dropArea" class="drop">
+      Files yahan drag & drop karein ya "Choose files" use karein.
+    </div>
+
+    <div id="fileList" class="file-list" aria-live="polite">
+      <!-- file rows inserted here -->
+      <div class="hint">Koi files selected nahi hain.</div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+      <div id="status" class="status">Ready</div>
+    </div>
+
+    <footer>
+      <div class="small">Client-side ZIP — aapke files browser se bahar nahi jayenge.</div>
+      <div class="small">JSZip powered</div>
+    </footer>
+  </div>
+
+<script>
+  // Complete logic: no empty functions
+  (function(){
+    const fileInput = document.getElementById('fileInput');
+    const dropArea = document.getElementById('dropArea');
+    const fileListEl = document.getElementById('fileList');
+    const createBtn = document.getElementById('createBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const zipNameInput = document.getElementById('zipName');
+    const statusEl = document.getElementById('status');
+    const progressBar = document.getElementById('progressBar');
+
+    // In-memory map of files (keeps original File objects)
+    const files = [];
+
+    // Helpers
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 B';
+      const units = ['B','KB','MB','GB','TB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(1024));
+      return (bytes / Math.pow(1024,i)).toFixed(i?2:0) + ' ' + units[i];
+    }
+
+    function renderList(){
+      fileListEl.innerHTML = '';
+      if (files.length === 0) {
+        const hint = document.createElement('div');
+        hint.className = 'hint';
+        hint.textContent = 'Koi files selected nahi hain.';
+        fileListEl.appendChild(hint);
+        return;
+      }
+      files.forEach((f, idx) => {
+        const row = document.createElement('div');
+        row.className = 'file-row';
+        const info = document.createElement('div');
+        info.className = 'file-info';
+        const name = document.createElement('div');
+        name.className = 'fname';
+        name.textContent = f.name;
+        const meta = document.createElement('div');
+        meta.className = 'fmeta';
+        meta.textContent = `${formatBytes(f.size)} • ${f.type || 'unknown'}`;
+        info.appendChild(name);
+        info.appendChild(meta);
+
+        const actions = document.createElement('div');
+        const rem = document.createElement('button');
+        rem.className = 'remove';
+        rem.textContent = 'Remove';
+        rem.title = 'Remove this file';
+        rem.onclick = () => {
+          files.splice(idx,1);
+          renderList();
+        };
+        actions.appendChild(rem);
+        row.appendChild(info);
+        row.appendChild(actions);
+        fileListEl.appendChild(row);
+      });
+    }
+
+    function addFilesFromList(fileList){
+      // Convert FileList/Array to array and append
+      const arr = Array.from(fileList);
+      arr.forEach(f => {
+        // Avoid duplicates by name+size (simple heuristic)
+        const exists = files.some(x => x.name === f.name && x.size === f.size && x.lastModified === f.lastModified);
+        if (!exists) files.push(f);
+      });
+      renderList();
+    }
+
+    // File input change
+    fileInput.addEventListener('change', (e) => {
+      addFilesFromList(e.target.files);
+      fileInput.value = '';
+    });
+
+    // Drag & drop
+    ;['dragenter','dragover'].forEach(ev => {
+      dropArea.addEventListener(ev, (e) => {
+        e.preventDefault(); e.stopPropagation();
+        dropArea.classList.add('dragover');
+      });
+    });
+    ;['dragleave','drop'].forEach(ev => {
+      dropArea.addEventListener(ev, (e) => {
+        e.preventDefault(); e.stopPropagation();
+        dropArea.classList.remove('dragover');
+      });
+    });
+    dropArea.addEventListener('drop', (e) => {
+      const dt = e.dataTransfer;
+      if (!dt) return;
+      if (dt.files && dt.files.length) addFilesFromList(dt.files);
+    });
+
+    // Make drop area clickable: open file selector
+    dropArea.addEventListener('click', () => fileInput.click());
+
+    // Clear button
+    clearBtn.addEventListener('click', () => {
+      files.length = 0;
+      renderList();
+      statusEl.textContent = 'Cleared';
+      progressBar.style.width = '0%';
+    });
+
+    // Create ZIP
+    createBtn.addEventListener('click', async () => {
+      try {
+        if (files.length === 0) {
+          alert('Pehle koi file select karo — drag & drop ya Choose files.');
+          return;
+        }
+        let zipName = (zipNameInput.value || 'archive.zip').trim();
+        if (!zipName.toLowerCase().endsWith('.zip')) zipName += '.zip';
+
+        // Create JSZip instance
+        const zip = new JSZip();
+        statusEl.textContent = 'Adding files to ZIP…';
+
+        // Add files to zip preserving folder path if any (webkitRelativePath)
+        files.forEach(f => {
+          const path = f.webkitRelativePath || f.name;
+          zip.file(path, f);
+        });
+
+        statusEl.textContent = 'Compressing — please wait…';
+        progressBar.style.width = '0%';
+
+        // generateAsync with onUpdate callback to show progress
+        const blob = await zip.generateAsync(
+          { type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } },
+          (metadata) => {
+            const pct = Math.floor(metadata.percent);
+            progressBar.style.width = pct + '%';
+            statusEl.textContent = `Compressing: ${pct}% — ${formatBytes(metadata.current)} processed`;
+          }
+        );
+
+        // Create download link programmatically
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = zipName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        // free memory after brief delay
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
+
+        progressBar.style.width = '100%';
+        statusEl.textContent = `Done! "${zipName}" ready — download started.`;
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'Error: ' + (err && err.message ? err.message : String(err));
+        alert('Kuchh galat ho gaya — console dekhein (developer tools).');
+      }
+    });
+
+    // Initial render
+    renderList();
+
+    // Accessibility: keyboard shortcut to open file picker: Ctrl+O
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+
+  })();
+</script>
+</body>
+</html>
